@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<link rel="icon" href="logo.png" type="image/x-icon">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APavan_Dimensionamento à Força Cortante — NBR 6118</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0d0f14; --panel:#13161e; --card:#181c26; --border:#252b3b;
+  --accent:#e8a020; --a2:#3a7bd5; --green:#27c27e; --red:#e85555;
+  --purple:#b07fe8; --text:#dde3f0; --muted:#6b7490;
+  --mono:'IBM Plex Mono',monospace; --sans:'Sora',sans-serif;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:var(--sans); min-height:100vh; overflow-x:hidden; }
+
+header { background:var(--panel); border-bottom:1px solid var(--border); padding:16px 28px;
+  display:flex; align-items:center; gap:14px; position:sticky; top:0; z-index:100; }
+.logo { width:42px; height:42px; background:var(--accent);
+  clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--mono); font-weight:600; font-size:12px; color:#000; flex-shrink:0; }
+header h1 { font-size:16px; font-weight:700; }
+header small { font-size:11px; color:var(--muted); font-family:var(--mono); }
+.nbr { margin-left:auto; background:rgba(232,160,32,.12); border:1px solid rgba(232,160,32,.3);
+  color:var(--accent); font-family:var(--mono); font-size:10px; padding:4px 12px; border-radius:20px; }
+
+main { max-width:1360px; margin:0 auto; padding:24px 18px;
+  display:grid; grid-template-columns:390px 1fr; gap:20px; }
+@media(max-width:950px){ main{ grid-template-columns:1fr; } }
+
+.lcol, .rcol { display:flex; flex-direction:column; gap:14px; }
+
+section { background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+.sh { background:var(--panel); border-bottom:1px solid var(--border); padding:12px 16px;
+  display:flex; align-items:center; gap:9px; }
+.sn { background:var(--accent); color:#000; font-family:var(--mono); font-weight:600;
+  font-size:10px; width:21px; height:21px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.sh h2 { font-size:11px; font-weight:600; letter-spacing:.5px; text-transform:uppercase; }
+.fb { padding:14px 16px; display:flex; flex-direction:column; gap:10px; }
+.fg { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+.fld { display:flex; flex-direction:column; gap:4px; }
+.fld label { font-size:9px; font-family:var(--mono); color:var(--muted); text-transform:uppercase; letter-spacing:.5px; }
+.fld label em { color:var(--accent); font-style:normal; }
+.iw { position:relative; display:flex; align-items:center; }
+.iw input, .iw select { width:100%; background:var(--bg); border:1px solid var(--border);
+  border-radius:6px; padding:8px 42px 8px 10px; color:var(--text);
+  font-family:var(--mono); font-size:12px; outline:none; transition:border-color .2s; }
+.iw select { padding-right:10px; appearance:none; }
+.iw input:focus, .iw select:focus { border-color:var(--accent); }
+.un { position:absolute; right:8px; font-size:9px; font-family:var(--mono); color:var(--muted); pointer-events:none; }
+.div { height:1px; background:var(--border); margin:1px 0; }
+.sl { font-size:9px; font-family:var(--mono); color:var(--accent); text-transform:uppercase; letter-spacing:.8px; padding:2px 0; }
+
+.mtabs { display:flex; background:var(--bg); border:1px solid var(--border);
+  border-radius:7px; overflow:hidden; margin:0 16px 12px; }
+.mt { flex:1; padding:7px 8px; font-family:var(--mono); font-size:10px; color:var(--muted);
+  background:none; border:none; cursor:pointer; transition:all .2s; text-align:center; }
+.mt.active { background:var(--accent); color:#000; font-weight:600; }
+.mt:not(.active):hover { color:var(--text); }
+
+.cbtn { margin:4px 16px 16px; background:var(--accent); color:#000; border:none; border-radius:8px;
+  padding:12px; font-family:var(--sans); font-size:13px; font-weight:700;
+  cursor:pointer; transition:all .2s; display:flex; align-items:center; justify-content:center; gap:7px; }
+.cbtn:hover { background:#f5b030; transform:translateY(-1px); box-shadow:0 6px 20px rgba(232,160,32,.3); }
+@keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(232,160,32,.4);}50%{box-shadow:0 0 0 8px rgba(232,160,32,0);} }
+.cbtn.pulse { animation:pulse 1.5s infinite; }
+
+/* Results */
+.srow { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; }
+.sc { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:12px; text-align:center; }
+.sc.ok { border-color:rgba(39,194,126,.4); background:rgba(39,194,126,.06); }
+.sc.fail { border-color:rgba(232,85,85,.4); background:rgba(232,85,85,.06); }
+.sc.warn { border-color:rgba(232,160,32,.4); background:rgba(232,160,32,.06); }
+.si { font-size:18px; margin-bottom:4px; }
+.st { font-size:9px; font-family:var(--mono); color:var(--muted); text-transform:uppercase; letter-spacing:.6px; margin-bottom:2px; }
+.sv { font-family:var(--mono); font-size:13px; font-weight:600; }
+.sc.ok .sv { color:var(--green); } .sc.fail .sv { color:var(--red); } .sc.warn .sv { color:var(--accent); }
+.ss { font-size:9px; color:var(--muted); font-family:var(--mono); margin-top:2px; }
+.pb { background:var(--border); border-radius:3px; height:4px; margin-top:4px; overflow:hidden; }
+.pbr { height:100%; border-radius:3px; transition:width .6s; }
+
+.eqb { background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+.eqs { padding:0 15px 15px; display:flex; flex-direction:column; gap:8px; }
+.eqst { background:var(--panel); border:1px solid var(--border); border-radius:7px; padding:10px 13px; display:flex; flex-direction:column; gap:3px; }
+.eql { font-size:9px; font-family:var(--mono); color:var(--muted); text-transform:uppercase; letter-spacing:.6px; }
+.eqf { font-family:var(--mono); font-size:11px; color:var(--a2); line-height:1.5; }
+.eqr { font-family:var(--mono); font-size:14px; font-weight:600; color:var(--accent); display:flex; align-items:baseline; gap:4px; }
+.eqr small { font-size:10px; color:var(--muted); font-weight:400; }
+.ck { font-family:var(--mono); font-size:10px; margin-top:2px; }
+.ck.p { color:var(--green); } .ck.x { color:var(--red); } .ck.w { color:var(--accent); }
+
+.ig { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; padding:0 15px 15px; }
+.ic { background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:8px 10px; }
+.ic .nm { font-family:var(--mono); font-size:9px; color:var(--muted); text-transform:uppercase; }
+.ic .vl { font-family:var(--mono); font-size:12px; font-weight:600; color:var(--text); margin-top:1px; }
+.ic .un2 { font-size:9px; color:var(--muted); }
+
+.rb { background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+.rm { padding:15px; display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+.ri { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:11px 13px; }
+.ri .rl { font-size:9px; font-family:var(--mono); color:var(--muted); text-transform:uppercase; letter-spacing:.6px; margin-bottom:4px; }
+.ri .rv { font-family:var(--mono); font-size:16px; font-weight:600; color:var(--green); }
+.ri .ru { font-size:10px; color:var(--muted); margin-top:2px; font-family:var(--mono); }
+
+.vizb { background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+.vizbd { padding:13px; }
+canvas { width:100%; border-radius:6px; background:var(--bg); display:block; }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);} }
+.fi { animation:fadeUp .3s ease forwards; }
+
+.ph { text-align:center; padding:60px 20px; color:var(--muted); font-size:12px; font-family:var(--mono); }
+.ph .big { font-size:30px; margin-bottom:10px; }
+
+.tm { display:inline-block; padding:2px 7px; border-radius:9px; font-family:var(--mono); font-size:9px; font-weight:600; margin-left:5px; vertical-align:middle; }
+.tm1 { background:rgba(58,123,213,.2); color:var(--a2); border:1px solid rgba(58,123,213,.3); }
+.tm2 { background:rgba(176,127,232,.2); color:var(--purple); border:1px solid rgba(176,127,232,.3); }
+
+.cob { background:none; border:none; color:var(--muted); font-family:var(--mono); font-size:9px;
+  cursor:pointer; margin-left:auto; padding:2px 7px; border-radius:4px; transition:color .2s; }
+.cob:hover { color:var(--text); }
+.col { overflow:hidden; transition:max-height .3s ease; max-height:3000px; }
+.col.closed { max-height:0; }
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.jpeg" alt="Logo APavan Engenharia" width="75">
+    <h1>Dimensionamento à Força Cortante</h1>
+    <small>Treliça Generalizada de Ritter-Mörsch</small>
+  </div>
+  <div class="nbr">NBR 6118:2014</div>
+</header>
+
+<main>
+<div class="lcol">
+
+  <section>
+    <div class="sh"><div class="sn">1</div><h2>Seção Transversal</h2></div>
+    <div class="fb">
+      <div class="fg">
+        <div class="fld"><label>b<em>w</em> — Largura Alma</label>
+          <div class="iw"><input type="number" id="bw" value="20" min="5"><span class="un">cm</span></div></div>
+        <div class="fld"><label>h — Altura Total</label>
+          <div class="iw"><input type="number" id="h" value="60" min="10"><span class="un">cm</span></div></div>
+      </div>
+      <div class="fg">
+        <div class="fld"><label>d — Altura Útil</label>
+          <div class="iw"><input type="number" id="d" value="54" min="5"><span class="un">cm</span></div></div>
+        <div class="fld"><label>Tipo de Seção</label>
+          <div class="iw"><select id="secao">
+            <option>Retangular</option><option>Seção T</option><option>Seção I</option>
+          </select></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><div class="sn">2</div><h2>Materiais</h2></div>
+    <div class="fb">
+      <div class="sl">Concreto</div>
+      <div class="fg">
+        <div class="fld"><label>f<em>ck</em></label>
+          <div class="iw"><select id="fck">
+            <option value="20">C20</option><option value="25" selected>C25</option>
+            <option value="30">C30</option><option value="35">C35</option>
+            <option value="40">C40</option><option value="45">C45</option><option value="50">C50</option>
+          </select></div></div>
+        <div class="fld"><label>&gamma;<em>c</em></label>
+          <div class="iw"><input type="number" id="gamac" value="1.4" step="0.05" min="1"><span class="un">—</span></div></div>
+      </div>
+      <div class="div"></div>
+      <div class="sl">Armadura Transversal</div>
+      <div class="fg">
+        <div class="fld"><label>f<em>ywk</em></label>
+          <div class="iw"><select id="fywk">
+            <option value="500">CA-50 (500)</option><option value="600">CA-60 (600)</option>
+          </select></div></div>
+        <div class="fld"><label>&gamma;<em>s</em></label>
+          <div class="iw"><input type="number" id="gamas" value="1.15" step="0.05" min="1"><span class="un">—</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><div class="sn">3</div><h2>Esforços Solicitantes</h2></div>
+    <div class="fb">
+      <div class="fld"><label>V<em>Sd</em> — Força Cortante de Cálculo</label>
+        <div class="iw"><input type="number" id="Vsd" value="180" min="0"><span class="un">kN</span></div></div>
+      <div class="fld"><label>M<em>Sd,máx</em> — Momento Máximo no Trecho</label>
+        <div class="iw"><input type="number" id="Msd" value="350" min="0"><span class="un">kN·m</span></div></div>
+      <div class="fld"><label>M<em>0</em> — Momento que anula tensão na borda (0 = flex. simples)</label>
+        <div class="iw"><input type="number" id="M0" value="0" min="0"><span class="un">kN·m</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><div class="sn">4</div><h2>Modelo de Cálculo e Geometria</h2></div>
+    <div class="mtabs">
+      <button class="mt active" id="tabI"  onclick="setModelo(1)">Modelo I — &theta;=45°</button>
+      <button class="mt"        id="tabII" onclick="setModelo(2)">Modelo II — 30°&le;&theta;&le;45°</button>
+    </div>
+    <div class="fb" style="padding-top:0">
+      <div class="fld" id="thetaField" style="display:none">
+        <label>&theta; — Inclinação das Bielas (30° a 45°)</label>
+        <div class="iw"><input type="number" id="theta" value="35" min="30" max="45"><span class="un">°</span></div></div>
+      <div class="fld"><label>&alpha; — Inclinação dos Estribos (45° a 90°)</label>
+        <div class="iw"><input type="number" id="alpha" value="90" min="45" max="90" step="5"><span class="un">°</span></div></div>
+      <div class="fg">
+        <div class="fld"><label>s — Espaçamento dos Estribos</label>
+          <div class="iw"><input type="number" id="sest" value="15" min="5"><span class="un">cm</span></div></div>
+        <div class="fld"><label>n — N° de Ramos</label>
+          <div class="iw"><input type="number" id="nramos" value="2" min="1" max="8"><span class="un">—</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><div class="sn">5</div><h2>Protensão (Opcional)</h2></div>
+    <div class="fb">
+      <div class="fg">
+        <div class="fld"><label>P — Força de Protensão</label>
+          <div class="iw"><input type="number" id="Pprot" value="0" min="0"><span class="un">kN</span></div></div>
+        <div class="fld"><label>&alpha;<em>p</em> — Inclinação do Cabo</label>
+          <div class="iw"><input type="number" id="alphap" value="5.7" min="0" max="30" step="0.1"><span class="un">°</span></div></div>
+      </div>
+      <div class="fg">
+        <div class="fld"><label>A<em>p</em> — Área Arm. Ativa</label>
+          <div class="iw"><input type="number" id="Ap" value="0" min="0"><span class="un">mm²</span></div></div>
+        <div class="fld"><label>f<em>pyd</em> — Escoamento Ativo</label>
+          <div class="iw"><input type="number" id="fpyd" value="1300" min="0"><span class="un">MPa</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <button class="cbtn pulse" id="calcBtn" onclick="calcular()">&#9889; Calcular Dimensionamento</button>
+
+</div><!-- lcol -->
+
+<div class="rcol" id="rcol">
+  <div class="ph"><div class="big">&#128208;</div>
+    Preencha os dados e clique em <strong style="color:var(--accent)">Calcular</strong>
+    <div style="margin-top:8px;font-size:10px;opacity:.6">Modelo da Treliça Generalizada de Ritter-Mörsch · NBR 6118:2014</div>
+  </div>
+</div><!-- rcol -->
+
+</main>
+
+<script>
+var modelo = 1;
+
+function setModelo(m) {
+  modelo = m;
+  document.getElementById('tabI').classList.toggle('active', m === 1);
+  document.getElementById('tabII').classList.toggle('active', m === 2);
+  document.getElementById('thetaField').style.display = (m === 2) ? 'flex' : 'none';
+}
+
+function toggleCol(btn) {
+  var blk = btn.closest('.eqb') || btn.closest('.rb') || btn.closest('.vizb');
+  if (!blk) return;
+  var c = blk.querySelector('.col');
+  if (!c) return;
+  c.classList.toggle('closed');
+  btn.textContent = c.classList.contains('closed') ? '▶ mostrar' : '▼ ocultar';
+}
+
+function toRad(g) { return g * Math.PI / 180; }
+function cotg(g)  { return 1.0 / Math.tan(toRad(g)); }
+function cbrt(x)  { return Math.pow(x, 1.0/3.0); }
+function fmt(v, n) {
+  var dec = (n === undefined) ? 3 : n;
+  if (!isFinite(v)) return '—';
+  return v.toFixed(dec);
+}
+
+function num(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+function calcular() {
+  /* --- inputs --- */
+  var bwCm  = num('bw');
+  var dCm   = num('d');
+  var fck   = num('fck');
+  var gc    = num('gamac');
+  var fywk  = num('fywk');
+  var gs    = num('gamas');
+  var Vsd   = num('Vsd');
+  var Msd   = num('Msd');
+  var M0    = num('M0');
+  var alp   = num('alpha');
+  var sCm   = num('sest');
+  var nr    = num('nramos');
+  var Pprot = num('Pprot');
+  var alphap= num('alphap');
+  var Ap    = num('Ap');
+  var fpyd  = num('fpyd');
+  var tht   = (modelo === 2) ? num('theta') : 45;
+
+  /* --- unit conversions (mm, N, MPa) --- */
+  var bw = bwCm * 10;
+  var d  = dCm  * 10;
+  var s  = sCm  * 10;
+  var z  = 0.9 * d;
+
+  /* --- material strengths --- */
+  var fctk = 0.3 * cbrt(fck * fck);
+  var fctm = fctk / 0.7;
+  var fctd = fctk / gc;
+  var fcd  = fck  / gc;
+  var fywd = Math.min(fywk / gs, 435);
+  var aV2  = 1.0 - fck / 250.0;
+
+  var sinT = Math.sin(toRad(tht));
+  var cosT = Math.cos(toRad(tht));
+  var sin2T = sinT * sinT;
+  var cotT = cotg(tht);
+  var sinA = Math.sin(toRad(alp));
+  var cosA = Math.cos(toRad(alp));
+  var cotA = cotg(alp);
+
+  /* --- Vc0 (kN) --- */
+  var Vc0 = (0.6 * fctd * bw * d) / 1000.0;
+
+  /* --- VRd2 (kN) --- */
+  var VRd2;
+  if (modelo === 1) {
+    VRd2 = (0.27 * aV2 * fcd * bw * d) / 1000.0;
+  } else {
+    VRd2 = (0.54 * aV2 * fcd * bw * d * sin2T * (cotA + cotT)) / 1000.0;
+  }
+  var okBiela = (Vsd <= VRd2);
+
+  /* --- Vc (kN) --- */
+  var Vc1;
+  if (modelo === 1) {
+    Vc1 = Vc0;
+  } else {
+    if (Vsd <= Vc0) {
+      Vc1 = Vc0;
+    } else if (Vsd >= VRd2) {
+      Vc1 = 0;
+    } else {
+      Vc1 = Vc0 * (VRd2 - Vsd) / (VRd2 - Vc0);
+    }
+  }
+
+  var Vc;
+  if (M0 > 0 && Msd > 0) {
+    var rat = 1.0 + M0 / Msd;
+    Vc = Math.min(rat * Vc1, 2.0 * Vc1);
+  } else {
+    Vc = Vc1;
+  }
+
+  /* --- Protensão --- */
+  var Ptg = Pprot * Math.tan(toRad(alphap));
+
+  /* --- Vsw efetivo exigido dos estribos (kN) --- */
+  var Vsw_tot = Math.max(0, Vsd - Vc);
+  var Vsw_eff = Math.max(0, Vsd - Vc - Ptg);
+
+  /* --- Asw/s (mm²/mm) --- */
+  var denom = 0.9 * d * fywd * (cotA + cotT) * sinA;
+  var AsS_req = (Vsw_eff > 0 && denom > 0) ? (Vsw_eff * 1000.0) / denom : 0;
+  var AsS_min = 0.20 * (fctm / fywk) * bw * sinA;
+  var AsS_ado = Math.max(AsS_req, AsS_min);
+  var Asw_tot = AsS_ado * s;
+  var Asw_ramo = Asw_tot / nr;
+  var phi_calc = Math.sqrt(4.0 * Asw_ramo / Math.PI);
+
+  /* --- VRd3 (kN) --- */
+  var VRd3 = Vc + Vsw_tot;
+  var VRd_final = Vc + (AsS_ado * denom / 1000.0) + Ptg;
+
+  /* --- Decalagem al (cm) --- */
+  var al;
+  var alMin = (alp === 45) ? 0.2 * dCm : 0.5 * dCm;
+  if (modelo === 1) {
+    var den2 = 2.0 * Vsd - Vc;
+    if (Math.abs(Vsd) <= Math.abs(Vc) || den2 <= 0) {
+      al = dCm;
+    } else {
+      al = dCm * ((Vsd / den2) * (1.0 + cotA) - cotA);
+    }
+    al = Math.max(Math.min(al, dCm), alMin);
+  } else {
+    al = 0.5 * dCm * (cotT - cotA);
+    al = Math.max(al, alMin);
+  }
+
+  /* --- Fsd,cor (kN) --- */
+  var Fsd_raw = (Msd * 1000.0 / z) + (Math.abs(Vsd) * 1000.0 * (cotT - cotA) * 0.5) / 1000.0;
+  var Fsd_lim = Msd * 1000.0 / z;
+  var Fsd     = Math.min(Fsd_raw, Fsd_lim);
+
+  /* ============================== RENDER ============================== */
+  var panel = document.getElementById('rcol');
+  panel.innerHTML = '';
+
+  var mTag = (modelo === 1)
+    ? '<span class="tm tm1">Modelo I &middot; &theta;=45°</span>'
+    : '<span class="tm tm2">Modelo II &middot; &theta;=' + tht + '°</span>';
+
+  var rB = (VRd2 > 0) ? (Vsd / VRd2 * 100) : 0;
+  var okFinal = (VRd_final >= Vsd);
+
+  /* STATUS ROW */
+  var html = '<div class="srow fi">';
+  html += '<div class="sc ' + (okBiela ? 'ok' : 'fail') + '">';
+  html += '<div class="si">' + (okBiela ? '&#9989;' : '&#10060;') + '</div>';
+  html += '<div class="st">Biela Comprimida V<sub>Rd2</sub></div>';
+  html += '<div class="sv">' + (okBiela ? 'APROVADO' : 'REPROVADO') + '</div>';
+  html += '<div class="ss">V<sub>Sd</sub>/V<sub>Rd2</sub> = ' + fmt(rB,1) + '%</div>';
+  html += '<div class="pb"><div class="pbr" style="width:' + Math.min(100,rB).toFixed(1) + '%;background:' + (okBiela?'var(--green)':'var(--red)') + '"></div></div>';
+  html += '</div>';
+  html += '<div class="sc ' + (AsS_req >= AsS_min ? 'ok' : 'warn') + '">';
+  html += '<div class="si">&#128299;</div>';
+  html += '<div class="st">A<sub>sw</sub> · s=' + sCm + 'cm · ' + nr + ' ramo(s)</div>';
+  html += '<div class="sv">' + fmt(Asw_tot,1) + ' mm²</div>';
+  html += '<div class="ss">' + nr + ' ramo(s) · &phi;&asymp;' + fmt(phi_calc,1) + ' mm</div>';
+  html += '</div>';
+  html += '<div class="sc ' + (okFinal ? 'ok' : 'fail') + '">';
+  html += '<div class="si">' + (okFinal ? '&#9989;' : '&#10060;') + '</div>';
+  html += '<div class="st">V<sub>Rd3</sub> &ge; V<sub>Sd</sub></div>';
+  html += '<div class="sv">' + fmt(VRd_final,2) + ' kN</div>';
+  html += '<div class="ss">V<sub>Sd</sub> = ' + Vsd + ' kN</div>';
+  html += '</div>';
+  html += '</div>';
+  panel.innerHTML += html;
+
+  /* INTERMEDIÁRIOS */
+  html = '<div class="eqb fi">';
+  html += '<div class="sh"><div class="sn" style="background:var(--a2)">i</div>';
+  html += '<h2>Valores Intermediários ' + mTag + '</h2>';
+  html += '<button class="cob" onclick="toggleCol(this)">&#9660; ocultar</button></div>';
+  html += '<div class="col"><div class="ig">';
+  html += ic('f<sub>ctk,inf</sub>', fmt(fctk), 'MPa');
+  html += ic('f<sub>ct,m</sub>',    fmt(fctm), 'MPa');
+  html += ic('f<sub>ctd</sub>',     fmt(fctd), 'MPa');
+  html += ic('f<sub>cd</sub>',      fmt(fcd,2),'MPa');
+  html += ic('f<sub>ywd</sub>&#x2264;435', fmt(fywd,1), 'MPa');
+  html += ic('&alpha;<sub>V2</sub>', fmt(aV2,4), '');
+  html += ic('z = 0,9d',   fmt(z/10,2), 'cm');
+  html += ic('cot&theta;', fmt(cotT,3), '');
+  html += ic('cot&alpha;', fmt(cotA,3), '');
+  html += '</div></div></div>';
+  panel.innerHTML += html;
+
+  /* VRd2 */
+  var vrd2Form = (modelo === 1)
+    ? 'V<sub>Rd2</sub> = 0,27&middot;&alpha;<sub>V2</sub>&middot;f<sub>cd</sub>&middot;b<sub>w</sub>&middot;d<br>= 0,27 &times; ' + fmt(aV2,4) + ' &times; ' + fmt(fcd,2) + ' &times; ' + bw + ' &times; ' + d + ' N'
+    : 'V<sub>Rd2</sub> = 0,54&middot;&alpha;<sub>V2</sub>&middot;f<sub>cd</sub>&middot;b<sub>w</sub>&middot;d&middot;sen&sup2;&theta;&middot;(cot&alpha;+cot&theta;)<br>= 0,54 &times; ' + fmt(aV2,4) + ' &times; ' + fmt(fcd,2) + ' &times; ' + bw + ' &times; ' + d + ' &times; ' + fmt(sin2T,4) + ' &times; (' + fmt(cotA,3) + '+' + fmt(cotT,3) + ') N';
+  var notaBiela = (modelo === 1)
+    ? 'Modelo I (NBR 17.4.2.2-a) — diagonais a 45°'
+    : 'Modelo II (NBR 17.4.2.2-b) — 30°&le;&theta;&le;45°';
+  html = '<div class="eqb fi">';
+  html += '<div class="sh"><div class="sn">a</div>';
+  html += '<h2>Verificação — Biela Comprimida V<sub>Rd2</sub></h2>';
+  html += '<button class="cob" onclick="toggleCol(this)">&#9660; ocultar</button></div>';
+  html += '<div class="col"><div class="eqs">';
+  html += eqst('&alpha;<sub>V2</sub> = 1 &ndash; f<sub>ck</sub>/250', '1 &ndash; ' + fck + '/250 = ' + fmt(aV2,4), '', '');
+  html += eqst(notaBiela, vrd2Form, fmt(VRd2,2) + ' <small>kN</small>',
+    (okBiela ? 'p' : 'x') + '||&#10004; V<sub>Sd</sub>=' + Vsd + ' kN ' + (okBiela?'&le;':'&gt;') + ' V<sub>Rd2</sub>=' + fmt(VRd2,2) + ' kN' + (!okBiela?' &rarr; AUMENTAR SE&Ccedil;&Atilde;O / MELHORAR CONCRETO!':''));
+  html += '</div></div></div>';
+  panel.innerHTML += html;
+
+  /* Vc */
+  html = '<div class="eqb fi">';
+  html += '<div class="sh"><div class="sn">b</div>';
+  html += '<h2>Contribuição do Concreto — V<sub>c</sub></h2>';
+  html += '<button class="cob" onclick="toggleCol(this)">&#9660; ocultar</button></div>';
+  html += '<div class="col"><div class="eqs">';
+  html += eqst('f<sub>ctk,inf</sub> = 0,3&middot;&#x221B;f<sub>ck</sub>&sup2;',
+    '0,3 &times; &#x221B;' + fck + '&sup2; = ' + fmt(fctk) + ' MPa', '', '');
+  html += eqst('f<sub>ctd</sub> = f<sub>ctk,inf</sub> / &gamma;<sub>c</sub>',
+    fmt(fctk) + ' / ' + gc + ' = ' + fmt(fctd) + ' MPa', '', '');
+  html += eqst('V<sub>c0</sub> = 0,6&middot;f<sub>ctd</sub>&middot;b<sub>w</sub>&middot;d',
+    '0,6 &times; ' + fmt(fctd) + ' &times; ' + bw + ' &times; ' + d + ' = ' + fmt(Vc0*1000,1) + ' N',
+    fmt(Vc0,2) + ' <small>kN</small>', '');
+  if (modelo === 2) {
+    var vc1exp;
+    if (Vsd <= Vc0) {
+      vc1exp = 'V<sub>c1</sub> = V<sub>c0</sub> (V<sub>Sd</sub> &le; V<sub>c0</sub>) = ' + fmt(Vc1,2) + ' kN';
+    } else if (Vsd >= VRd2) {
+      vc1exp = 'V<sub>c1</sub> = 0 (V<sub>Sd</sub> &ge; V<sub>Rd2</sub>)';
+    } else {
+      vc1exp = 'V<sub>c1</sub> = ' + fmt(Vc0,2) + '&times;(' + fmt(VRd2,2) + '&minus;' + Vsd + ')/(' + fmt(VRd2,2) + '&minus;' + fmt(Vc0,2) + ')';
+    }
+    html += eqst('Modelo II — V<sub>c1</sub> interpolado linearmente (V<sub>c0</sub> a 0)', vc1exp, fmt(Vc1,2) + ' <small>kN</small>', '');
+  }
+  if (M0 > 0) {
+    html += eqst('Ajuste com M<sub>0</sub> (flexo-compressão / protensão)',
+      'V<sub>c</sub> = V<sub>c,base</sub>&middot;(1+M<sub>0</sub>/M<sub>Sd,m&aacute;x</sub>) &le; 2&middot;V<sub>c,base</sub> = '
+      + fmt(Vc1,2) + '&times;(1+' + M0 + '/' + Msd + ')',
+      fmt(Vc,2) + ' <small>kN</small>', '');
+  }
+  html += '</div></div></div>';
+  panel.innerHTML += html;
+
+  /* Vsw / Asw */
+  html = '<div class="eqb fi">';
+  html += '<div class="sh"><div class="sn">c</div>';
+  html += '<h2>Armadura Transversal — A<sub>sw</sub></h2>';
+  html += '<button class="cob" onclick="toggleCol(this)">&#9660; ocultar</button></div>';
+  html += '<div class="col"><div class="eqs">';
+  if (Pprot > 0) {
+    html += eqst('Contribuição da protensão — componente vertical',
+      'P&middot;tg&alpha;<sub>p</sub> = ' + Pprot + '&times;tg' + alphap + '° = ' + fmt(Ptg,2) + ' kN',
+      fmt(Ptg,2) + ' <small>kN</small>', '');
+    html += eqst('V<sub>Rdsw</sub> exigida dos estribos = V<sub>Sd</sub> &ndash; V<sub>c</sub> &ndash; P&middot;tg&alpha;<sub>p</sub>',
+      Vsd + ' &ndash; ' + fmt(Vc,2) + ' &ndash; ' + fmt(Ptg,2) + ' = ' + fmt(Vsw_eff,2) + ' kN',
+      fmt(Vsw_eff,2) + ' <small>kN</small>', '');
+    html += eqst('V<sub>Rd</sub> = V<sub>Rdsw</sub> + P&middot;tg&alpha; &ge; V<sub>Sd</sub>',
+      'V<sub>Rdsw</sub> = (A<sub>sw</sub>/s)&middot;f<sub>yd</sub>&middot;z&middot;cot&theta; = '
+      + fmt(AsS_req,5) + '&times;' + fmt(fywd,1) + '&times;' + fmt(z,1) + '&times;' + fmt(cotT,3),
+      fmt(VRd_final,2) + ' <small>kN</small>',
+      (okFinal?'p':'x') + '||V<sub>Rd</sub>=' + fmt(VRd_final,2) + ' kN ' + (okFinal?'&ge;':'&lt;') + ' V<sub>Sd</sub>=' + Vsd + ' kN');
+  } else {
+    html += eqst('V<sub>sw</sub> = V<sub>Sd</sub> &ndash; V<sub>c</sub>',
+      Vsd + ' &ndash; ' + fmt(Vc,2) + ' = ' + fmt(Vsw_tot,2) + ' kN',
+      fmt(Vsw_tot,2) + ' <small>kN</small>', '');
+  }
+  html += eqst('A<sub>sw</sub>/s = V<sub>sw</sub> / (0,9&middot;d&middot;f<sub>ywd</sub>&middot;(cot&alpha;+cot&theta;)&middot;sen&alpha;)',
+    '= ' + fmt(Vsw_eff*1000,1) + ' / (0,9&times;' + d + '&times;' + fmt(fywd,1) + '&times;(' + fmt(cotA,3) + '+' + fmt(cotT,3) + ')&times;' + fmt(sinA,4) + ')',
+    fmt(AsS_req,5) + ' <small>mm&sup2;/mm</small>', '');
+  html += eqst('Taxa m&iacute;nima &rho;<sub>sw</sub> &ge; 0,20&middot;f<sub>ct,m</sub>/f<sub>ywk</sub>',
+    'A<sub>sw,min</sub>/s = 0,20&times;' + fmt(fctm) + '/' + fywk + '&times;' + bw + '&times;' + fmt(sinA,4) + ' = ' + fmt(AsS_min,5) + ' mm&sup2;/mm',
+    '', (AsS_req >= AsS_min ? 'p' : 'w') + '||' + (AsS_req >= AsS_min ? '&#10004; C&aacute;lculo governa' : '&#9888; Taxa m&iacute;nima governa'));
+  html += eqst('A<sub>sw</sub> adotada · s=' + sCm + ' cm · ' + nr + ' ramo(s)',
+    'A<sub>sw</sub> = ' + fmt(AsS_ado,5) + '&times;' + s + ' = ' + fmt(Asw_tot,1) + ' mm&sup2; &rarr; por ramo: ' + fmt(Asw_ramo,1) + ' mm&sup2; &rarr; &phi;&asymp;' + fmt(phi_calc,1) + ' mm',
+    fmt(Asw_ramo,1) + ' <small>mm&sup2;/ramo</small>', '');
+  html += '</div></div></div>';
+  panel.innerHTML += html;
+
+  /* Decalagem */
+  var alForm = (modelo === 1)
+    ? 'a<sub>l</sub> = d&middot;[V<sub>Sd</sub>/(2V<sub>Sd</sub>&ndash;V<sub>c</sub>)&middot;(1+cot&alpha;)&ndash;cot&alpha;] &le; d'
+    : 'a<sub>l</sub> = 0,5&middot;d&middot;(cot&theta;&ndash;cot&alpha;) = 0,5&times;' + dCm + '&times;(' + fmt(cotT,3) + '&ndash;' + fmt(cotA,3) + ')';
+  var alMinStr = (alp === 45) ? '0,2d = ' + fmt(0.2*dCm,1) : '0,5d = ' + fmt(0.5*dCm,1);
+  html = '<div class="eqb fi">';
+  html += '<div class="sh"><div class="sn">d</div>';
+  html += '<h2>Decalagem do Diagrama — Banzo Tracionado</h2>';
+  html += '<button class="cob" onclick="toggleCol(this)">&#9660; ocultar</button></div>';
+  html += '<div class="col"><div class="eqs">';
+  html += eqst('Deslocamento a<sub>l</sub> do diagrama de momentos',
+    alForm,
+    fmt(al,2) + ' <small>cm</small>',
+    (al >= alMin ? 'p' : 'w') + '||a<sub>l</sub> &ge; ' + alMinStr + ' cm ' + (al >= alMin ? '&#10004;' : '&rarr; adotar m&iacute;nimo'));
+  html += eqst('F<sub>Sd,cor</sub> — For&ccedil;a de tra&ccedil;&atilde;o corrigida no banzo tracionado',
+    'F<sub>Sd,cor</sub> = [M<sub>Sd</sub>/z + |V<sub>Sd</sub>|&middot;(cot&theta;&ndash;cot&alpha;)/2] &le; M<sub>Sd,m&aacute;x</sub>/z<br>'
+    + '= [' + Msd + '&times;10&sup3;/' + fmt(z,1) + ' + ' + Vsd + '&times;10&sup3;&times;(' + fmt(cotT,3) + '&ndash;' + fmt(cotA,3) + ')/2&times;10&sup3;]',
+    fmt(Fsd,2) + ' <small>kN</small>',
+    (Fsd_raw <= Fsd_lim ? 'p' : 'w') + '||Limite M<sub>Sd,m&aacute;x</sub>/z = ' + fmt(Fsd_lim,2) + ' kN ' + (Fsd_raw <= Fsd_lim ? '&#10004;' : '&rarr; limitado'));
+  html += '</div></div></div>';
+  panel.innerHTML += html;
+
+  /* RESUMO FINAL */
+  html = '<div class="rb fi">';
+  html += '<div class="sh"><div class="sn" style="background:var(--green);color:#000">&#10003;</div>';
+  html += '<h2>Resumo Final ' + mTag + '</h2></div>';
+  html += '<div class="rm">';
+  html += ri('V<sub>Rd2</sub> — Biela', fmt(VRd2,2), 'kN ' + (okBiela?'&ge; V<sub>Sd</sub> &#10004;':'&lt; V<sub>Sd</sub> &#10008;'), okBiela?'':'var(--red)');
+  html += ri('V<sub>c</sub> — Concreto', fmt(Vc,2), 'kN', '');
+  html += ri('V<sub>sw</sub> — Estribos', fmt(Vsw_eff,2), 'kN', '');
+  if (Pprot > 0) {
+    html += ri('P&middot;tg&alpha;<sub>p</sub> — Proten.', fmt(Ptg,2), 'kN', 'var(--purple)');
+  }
+  html += ri('V<sub>Rd3</sub> Total', fmt(VRd_final,2), 'kN ' + (okFinal?'&ge; V<sub>Sd</sub> &#10004;':'&lt; V<sub>Sd</sub> &#10008;'), okFinal?'':'var(--red)');
+  html += ri('A<sub>sw</sub>/s necess.', fmt(AsS_ado,5), 'mm&sup2;/mm', '');
+  html += ri('A<sub>sw</sub> total (s=' + sCm + 'cm)', fmt(Asw_tot,1), 'mm&sup2; &rarr; ' + fmt(Asw_ramo,1) + ' mm&sup2;/ramo &middot; &phi;&asymp;' + fmt(phi_calc,1) + ' mm', '');
+  html += ri('Decalagem a<sub>l</sub>', fmt(al,2), 'cm', 'var(--a2)');
+  html += ri('F<sub>Sd,cor</sub> Banzo', fmt(Fsd,2), 'kN', 'var(--a2)');
+  html += '</div></div>';
+  panel.innerHTML += html;
+
+  /* DIAGRAMA */
+  html = '<div class="vizb fi">';
+  html += '<div class="sh"><div class="sn" style="background:var(--a2)">D</div>';
+  html += '<h2>Diagrama — Treliça de Ritter-Mörsch ' + mTag + '</h2></div>';
+  html += '<div class="vizbd"><canvas id="cvs" width="720" height="210"></canvas></div>';
+  html += '</div>';
+  panel.innerHTML += html;
+
+  setTimeout(function() {
+    drawDiagram(dCm, tht, alp, Vsd, VRd2, Vc, Vsw_tot, al, modelo);
+  }, 80);
+
+  document.getElementById('calcBtn').classList.remove('pulse');
+}
+
+/* ---- helpers ---- */
+function ic(name, val, unit) {
+  return '<div class="ic"><div class="nm">' + name + '</div><div class="vl">' + val + ' <span class="un2">' + unit + '</span></div></div>';
+}
+function eqst(label, formula, result, check) {
+  var s = '<div class="eqst"><div class="eql">' + label + '</div>';
+  if (formula) s += '<div class="eqf">' + formula + '</div>';
+  if (result)  s += '<div class="eqr">' + result + '</div>';
+  if (check) {
+    var parts = check.split('||');
+    var cls = parts[0]; var txt = parts[1];
+    s += '<div class="ck ' + cls + '">' + txt + '</div>';
+  }
+  s += '</div>';
+  return s;
+}
+function ri(label, val, unit, color) {
+  var c = color ? color : 'var(--green)';
+  return '<div class="ri"><div class="rl">' + label + '</div>'
+    + '<div class="rv" style="color:' + c + '">' + val + '</div>'
+    + '<div class="ru">' + unit + '</div></div>';
+}
+
+/* ---- Canvas Diagram ---- */
+function drawDiagram(dCm, theta, alpha, Vsd, VRd2, Vc, Vsw, al, modelo) {
+  var canvas = document.getElementById('cvs');
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = '#0d0f14'; ctx.fillRect(0,0,W,H);
+
+  var pad = 44, bT = H*0.22, bB = H*0.78, bH = bB-bT, bL = W-2*pad;
+
+  var tR  = theta * Math.PI / 180;
+  var aR  = alpha * Math.PI / 180;
+  var cotT = 1.0 / Math.tan(tR);
+  var cotA = 1.0 / Math.tan(aR);
+
+  /* Beam fill */
+  ctx.fillStyle = 'rgba(58,123,213,0.07)'; ctx.fillRect(pad,bT,bL,bH);
+
+  /* Compression zone */
+  ctx.fillStyle = 'rgba(39,194,126,0.12)'; ctx.fillRect(pad,bT,bL,bH*0.28);
+
+  /* Tension zone */
+  ctx.fillStyle = 'rgba(232,85,85,0.07)'; ctx.fillRect(pad,bB-bH*0.22,bL,bH*0.22);
+
+  /* Beam border */
+  ctx.strokeStyle = '#3a7bd5'; ctx.lineWidth = 2;
+  ctx.strokeRect(pad,bT,bL,bH);
+
+  /* Diagonal struts */
+  var dx = bH * cotT;
+  ctx.strokeStyle = 'rgba(232,160,32,0.55)'; ctx.lineWidth = 1.5; ctx.setLineDash([4,3]);
+  for (var x = pad; x < pad+bL; x += dx+4) {
+    if (x+dx <= pad+bL) {
+      ctx.beginPath(); ctx.moveTo(x,bB); ctx.lineTo(x+dx,bT); ctx.stroke();
+    }
+  }
+  ctx.setLineDash([]);
+
+  /* Stirrups */
+  var dxA = (cotA >= 0) ? bH * cotA : 0;
+  ctx.strokeStyle = 'rgba(39,194,126,0.75)'; ctx.lineWidth = 2.5;
+  for (var xs = pad+18; xs < pad+bL-20; xs += 38) {
+    ctx.beginPath(); ctx.moveTo(xs, bB-4); ctx.lineTo(xs+dxA, bT+4); ctx.stroke();
+  }
+
+  /* Tension rebar */
+  ctx.strokeStyle = '#e85555'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(pad,bB-7); ctx.lineTo(pad+bL,bB-7); ctx.stroke();
+
+  /* al marker */
+  var alPx = (al / dCm) * bH;
+  ctx.strokeStyle = 'rgba(176,127,232,0.75)'; ctx.lineWidth = 1.5; ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(pad+alPx, bT-8); ctx.lineTo(pad+alPx, bB+8); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(200,160,255,0.9)'; ctx.font = '9px IBM Plex Mono,monospace';
+  ctx.fillText('a\u2097=' + al.toFixed(1) + 'cm', pad+alPx+3, bT-10);
+
+  /* Labels */
+  ctx.font = '9px IBM Plex Mono,monospace';
+  ctx.fillStyle = 'rgba(39,194,126,0.8)';
+  ctx.fillText('Banzo comprimido', pad+6, bT+9);
+  ctx.fillStyle = 'rgba(232,160,32,0.85)';
+  ctx.fillText('\u03b8=' + theta + '\u00b0  cot\u03b8=' + cotT.toFixed(2), pad+6, bT+24);
+  ctx.fillStyle = 'rgba(39,194,126,0.85)';
+  ctx.fillText('\u03b1=' + alpha + '\u00b0', pad+6, bB-16);
+  ctx.fillStyle = 'rgba(232,85,85,0.8)';
+  ctx.fillText('Arm. longitudinal (tra\u00e7\u00e3o)', pad+6, bB+15);
+
+  /* Top info */
+  ctx.font = '10px Sora,sans-serif'; ctx.fillStyle = '#e8a020';
+  ctx.textAlign = 'right';
+  ctx.fillText('VSd=' + Vsd + 'kN  VRd2=' + VRd2.toFixed(1) + 'kN  Vc=' + Vc.toFixed(1) + 'kN  Vsw=' + Vsw.toFixed(1) + 'kN', W-pad, bT-12);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = (modelo===1) ? 'rgba(58,123,213,0.9)' : 'rgba(176,127,232,0.9)';
+  ctx.font = 'bold 10px Sora,sans-serif';
+  ctx.fillText('Modelo ' + (modelo===1?'I':'II') + ' — \u03b8=' + theta + '\u00b0  \u03b1=' + alpha + '\u00b0', W/2, bB+15);
+  ctx.textAlign = 'left';
+}
+</script>
+</body>
+</html>
